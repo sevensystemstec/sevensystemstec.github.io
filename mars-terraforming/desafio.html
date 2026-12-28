@@ -50,9 +50,9 @@ a { color: var(--link); text-underline-offset: 3px; }
 <p data-text="broken" data-for="broken" hidden>Part of this link is missing. Ask your friend to send it again.</p>
 <div class="go" data-for="ready broken">
   <a class="button main" id="open" data-text="open" data-for="ready" href="#">Open in the game</a>
-  <a class="button" data-text="store" href="https://play.google.com/store/apps/details?id=com.sevensystemstec.terraforming">Get it on Google Play</a>
+  <a class="button" id="store" data-text="store" href="https://play.google.com/store/apps/details?id=com.sevensystemstec.terraforming">Get it on Google Play</a>
 </div>
-<p class="hint" data-text="hint" data-for="ready">Just installed it? Come back here and tap Open in the game.</p>
+<p class="hint" data-text="hint" data-for="ready">After installing, open the game to see the challenge. If it is not there, come back here and tap Open in the game.</p>
 <section data-for="ready">
   <h2 data-text="notOpen">Didn't open?</h2>
   <p data-text="how">Copy the code. In the game, tap Challenge, then Paste code.</p>
@@ -71,7 +71,7 @@ const TEXTS = {
     lang: "pt-BR", title: "Um desafio espera por você", lead: "Abra no Mars Terraforming para ver.",
     friend: "Um amigo chamou você para o Mars Terraforming.",
     broken: "Falta uma parte deste link. Peça para o seu amigo mandar de novo.",
-    open: "Abrir no jogo", store: "Baixar na Google Play", hint: "Acabou de instalar? Volte aqui e toque em Abrir no jogo.",
+    open: "Abrir no jogo", store: "Baixar na Google Play", hint: "Depois de instalar, abra o jogo para ver o desafio. Se ele não aparecer, volte aqui e toque em Abrir no jogo.",
     notOpen: "Não abriu?", how: "Copie o código. No jogo, toque em Desafio e em Colar código.",
     copy: "Copiar código", copied: "Código copiado", onlyTitle: "Só para Android",
     only: "Este jogo ainda não existe para este aparelho. Abra o link num celular Android.", privacy: "Política de privacidade",
@@ -80,7 +80,7 @@ const TEXTS = {
     lang: "es-419", title: "Te espera un desafío", lead: "Ábrelo en Mars Terraforming para verlo.",
     friend: "Un amigo te invitó a Mars Terraforming.",
     broken: "Falta una parte de este enlace. Pide a tu amigo que lo mande otra vez.",
-    open: "Abrir en el juego", store: "Descargar en Google Play", hint: "¿Acabas de instalarlo? Vuelve aquí y toca Abrir en el juego.",
+    open: "Abrir en el juego", store: "Descargar en Google Play", hint: "Después de instalarlo, abre el juego para ver el desafío. Si no aparece, vuelve aquí y toca Abrir en el juego.",
     notOpen: "¿No se abrió?", how: "Copia el código. En el juego, toca Desafío y luego Pegar código.",
     copy: "Copiar código", copied: "Código copiado", onlyTitle: "Solo para Android",
     only: "Este juego todavía no está disponible para este dispositivo. Abre el enlace en un celular Android.", privacy: "Política de privacidad",
@@ -94,6 +94,7 @@ if (texts) {
   for (const part of document.querySelectorAll("[data-text]")) part.textContent = texts[part.dataset.text];
   document.getElementById("privacy").href = "privacidade.html#" + language;
 }
+const store = document.getElementById("store"), storePage = store.href;
 const copy = document.getElementById("copy"), shown = document.getElementById("code"), copyText = copy.textContent;
 // Um tablet Android costuma se apresentar como computador com Linux, mas tem tela de toque.
 const isAndroid = /Android/i.test(navigator.userAgent) || (/Linux/i.test(navigator.userAgent) && navigator.maxTouchPoints > 0);
@@ -105,10 +106,12 @@ function show() {
   const state = !/^[0-9A-Z]{4}(-[0-9A-Z]{4}){5}$/.test(code) ? "broken" : isAndroid ? "ready" : "other";
   for (const part of document.querySelectorAll("[data-for]")) part.hidden = !part.dataset.for.split(" ").includes(state);
   copy.textContent = copyText;
+  // A loja guarda o código e o entrega ao jogo depois de instalar. O jogo procura pelo nome "desafio".
+  store.href = state === "ready" ? `${storePage}&referrer=${encodeURIComponent("desafio=" + code)}` : storePage;
   if (state !== "ready") return;
-  // Sem o jogo instalado, o Chrome leva este link para a loja.
-  document.getElementById("open").href =
-    `intent://desafio/${code}#Intent;scheme=marsterraforming;package=com.sevensystemstec.terraforming;end`;
+  // Sem o jogo instalado, o navegador segue para a loja, também com o código.
+  document.getElementById("open").href = `intent://desafio/${code}#Intent;scheme=marsterraforming;` +
+    `package=com.sevensystemstec.terraforming;S.browser_fallback_url=${encodeURIComponent(store.href)};end`;
   shown.replaceChildren(...[code.slice(0, 14), code.slice(15)].map(line => {
     const row = document.createElement("div");
     row.textContent = line;
