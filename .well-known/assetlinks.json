@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.sevensystemstec.terraforming",
+      "sha256_cert_fingerprints": [
+        "7C:87:E0:52:99:4F:CF:87:FE:3D:BF:98:6E:7F:CB:8B:68:64:08:B4:74:A0:91:F4:44:96:5F:BD:EA:12:16:97"
+      ]
+    }
+  }
+]
